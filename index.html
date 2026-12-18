@@ -72,6 +72,21 @@ footer{padding:19px 0 0;color:#677588;font-size:12px;text-align:right}
 @media(max-width:720px){.workspace{grid-template-columns:1fr}.shell{padding-left:15px;padding-right:15px}.top{min-height:66px}.platforms{font-size:11px;max-width:110px}.intro{margin-bottom:18px}main{padding-top:24px}.row-fields{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}#output{min-height:355px}.output-panel{min-height:0}.output-top{flex-direction:row;align-items:center}.controls{flex-direction:column}.controls button{width:100%}.panel-title h2{font-size:18px}}
 @media(max-width:390px){.row-fields{grid-template-columns:1fr}.output-top{flex-direction:column;align-items:flex-start}.platforms{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;padding:5px;background:#e6ebf0;border:1px solid #dbe2e9;border-radius:12px;max-width:max-content;margin-bottom:26px}
+.tab-control{background:transparent;border:1px solid transparent;color:#536174;min-height:39px;padding:8px 15px;font-weight:700}
+.tab-control[aria-selected="true"]{background:#fff;color:var(--ink);border-color:#dce2e8;box-shadow:0 2px 7px #1726380d}
+.tab-control:not([aria-selected="true"]):hover{background:#f1f4f7}
+.caption-body{gap:10px}
+.caption-label{margin:0}
+#captionOutput{min-height:132px;font-size:16px;font-weight:560;line-height:1.55;background:#f9fafb}
+.caption-meter{display:grid;gap:8px;padding:3px 0}
+#captionCount{font-weight:750;color:#166534}
+.meter-track{height:7px;background:#e4e9ef;border-radius:999px;overflow:hidden}
+#captionMeterFill{height:100%;background:#23834f;width:0%;transition:width .15s}
+.caption-help{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+#longTitle{min-height:140px}
+@media(max-width:720px){.tabs{max-width:100%;width:100%;margin-bottom:20px}.tab-control{flex:1;padding:8px 10px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -82,6 +97,11 @@ footer{padding:19px 0 0;color:#677588;font-size:12px;text-align:right}
   </div>
 </header>
 <main class="shell">
+  <nav class="tabs" role="tablist" aria-label="Ferramentas">
+    <button class="tab-control" id="tabPrompts" type="button" role="tab" aria-selected="true" aria-controls="promptsView">Prompts de vídeo</button>
+    <button class="tab-control" id="tabTitles" type="button" role="tab" aria-selected="false" aria-controls="titlesView" tabindex="-1">Títulos e hashtags</button>
+  </nav>
+  <section id="promptsView" role="tabpanel" aria-labelledby="tabPrompts">
   <div class="intro">
     <div><h1>Geradores de vídeo</h1><p class="subtitle">Preencha os dados do produto e gere prompts prontos para o Google Flow.</p></div>
     <div class="meta"><span>10 modelos</span><span>10 segundos</span><span>Vertical 9:16</span></div>
@@ -154,6 +174,48 @@ footer{padding:19px 0 0;color:#677588;font-size:12px;text-align:right}
     </section>
   </div>
   <footer>Prompts em inglês, com fala e texto comercial em português brasileiro.</footer>
+  </section>
+  <section id="titlesView" role="tabpanel" aria-labelledby="tabTitles" hidden>
+    <div class="intro">
+      <div><h1>Títulos e hashtags</h1><p class="subtitle">Crie uma legenda curta para Shopee Vídeos, com palavras-chave do produto e hashtags relevantes.</p></div>
+      <div class="meta"><span>Até 150 caracteres</span><span>Shopee Vídeos</span></div>
+    </div>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="titleFormHeading">
+        <div class="panel-title"><h2 id="titleFormHeading">Título original</h2><p>Cole o nome completo do produto para gerar a legenda.</p></div>
+        <form id="titleForm">
+          <div>
+            <label for="longTitle">Nome completo do produto *</label>
+            <textarea id="longTitle" rows="5" maxlength="1500" required placeholder="Ex.: PC Gamer Completo Ryzen 5 5500, RX 7600, 16GB DDR4, SSD 500GB NVMe"></textarea>
+          </div>
+          <div class="controls">
+            <button class="primary" type="submit" id="makeTitle">Gerar título e hashtags</button>
+            <button class="secondary" type="button" id="alternateTitle" disabled>Outra versão</button>
+          </div>
+          <div class="form-bottom"><button class="text-button" type="button" id="clearTitle">Limpar</button></div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="captionHeading">
+        <div class="panel-title output-top">
+          <div><h2 id="captionHeading">Legenda para Shopee</h2><p>Pronta para copiar e postar.</p></div>
+          <div class="output-actions">
+            <button class="secondary" type="button" id="copyTitle" disabled><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button>
+            <button class="secondary" type="button" id="saveTitle" disabled>TXT</button>
+          </div>
+        </div>
+        <div class="output-body caption-body">
+          <label for="captionOutput" class="caption-label">Título curto + hashtags</label>
+          <textarea id="captionOutput" maxlength="150" rows="4" placeholder="Sua legenda vai aparecer aqui." spellcheck="false"></textarea>
+          <div class="caption-meter">
+            <div class="output-label"><span id="hashtagCount">0 hashtags</span><strong id="captionCount">0/150 caracteres</strong></div>
+            <div class="meter-track" role="progressbar" aria-label="Caracteres utilizados" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" id="captionMeter"><div id="captionMeterFill"></div></div>
+          </div>
+          <p class="status" id="titleStatus" role="status" aria-live="polite"></p>
+          <p class="caption-help">O gerador prioriza termos do produto e hashtags de descoberta. Não consulta tendências em tempo real nem garante viralização ou posição no ranking.</p>
+        </div>
+      </section>
+    </div>
+  </section>
 </main>
 <script id="templates" type="application/json">[{"name": "Apresentadora em loja de tecnologia", "template": "Create a 10-second vertical (9:16) TikTok Shop sales video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nPresenter & Setting:\n- Young charismatic Brazilian female presenter (blonde hair, white t-shirt) behind a white counter in a bright gaming/tech retail store with RGB-lit shelves in the background.\n- The {produto} is displayed prominently on the counter and turned on only if it is an electronic product designed to be powered on.\n\nStructure (10 seconds total, fast-paced):\n- 00:00-00:02 (Hook): Presenter points excitedly at the product with high energy.\n- 00:02-00:05 (Product in Use): Fast handheld close-up (push-in) highlighting the design, actual RGB lighting if supported, and details of the product.\n- 00:05-00:08 (Main Benefit): Cut back to presenter gesturing over the product, stating the verified main benefit clearly.\n- 00:08-00:10 (CTA): Presenter leans in and points downward to the orange cart (\"Clica no carrinho agora!\"), with a small \"COMPRAR AGORA\" button in the bottom-left corner.\n- Natural, fast, persuasive tone in Brazilian Portuguese (short script up to 25 words in total, including the CTA).\n- Smartphone recording style (handheld, vertical 9:16).\n- No subtitles."}, {"name": "Comercial cinematográfico sem apresentador", "template": "Create a 10-second vertical (9:16) TikTok Shop / Shopee product showcase video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nVisual Style & Setting:\n- No presenter; pure cinematic commercial product showcase with fast, smooth motorized camera movements (push-in, macro close-up, pull-back).\n- Setting: {ambiente}.\n- Lighting: High-contrast commercial lighting highlighting the textures, details, and actual glow of the product if present.\n- Audio: Upbeat modern background music synced to cuts (no voiceover).\n\nStructure (10 seconds total, fast-paced):\n- 00:00-00:01 (Flash Hook): Quick studio packshot on a white background transitioning immediately into the product in its intended use/environment.\n- 00:01-00:03 (Hook Text): Smooth push-in on the product with bold centered hook text: \"{gancho}\".\n- 00:03-00:06 (Macro Details): Fast close-up and macro shots highlighting {detalhe1} and {detalhe2} with clean white callout text only for confirmed features and a subtle glowing digital highlight line.\n- 00:06-00:08 (Feature Pull-back): Camera pulls back showing the full product with bottom text highlighting \"{destaque3}\".\n- 00:08-00:10 (Wide Reveal & CTA): Wide shot of the full setup/environment. Bottom text: \"{frase_final} / COMPRE AGORA NA SHOPEE\" with an orange \"COMPRE AGORA\" button, shopping cart icon, and animated cursor click.\n- All overlay text must be short, legible, in Brazilian Portuguese and within the vertical safe area."}, {"name": "Apresentador masculino em escritório", "template": "Create a complete 10-second vertical (9:16) TikTok Shop / Shopee sales video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nPresenter & Setting:\n- Charismatic middle-aged Brazilian male presenter (glasses, navy suit, white shirt, dark tie) in a bright modern office next to a wooden desk displaying the product.\n- Clean commercial tech aesthetic, bright lighting, vertical 9:16, no subtitles.\n\nStructure (10 seconds total):\n- 00:00-00:02 (Hook): Presenter smiles and gestures toward the product on the desk.\n- 00:02-00:05 (Design): Fast smooth orbit highlighting the design and finish of the product.\n- 00:05-00:08 (In Use & Specs): Close-up showing the product in its appropriate use with clean white text on the right: \"{specs}\".\n- 00:08-00:10 (CTA): Cut back to presenter closing with a confident smile and open hand gesture, inviting the viewer to buy through the cart.\n- Confident, fast, persuasive tone in Brazilian Portuguese (max 20 spoken words including CTA)."}, {"name": "Demonstração estilo smartphone", "template": "Create a 10-second vertical (9:16) TikTok Shop sales video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nStructure (10 seconds total):\n- 00:00-00:03: Strong hook in the first 3 seconds.\n- 00:03-00:06: Show the product in its actual intended use.\n- 00:06-00:08: Highlight the verified main benefit clearly.\n- 00:08-00:10: Finish with a call to action to click the cart.\n- Natural persuasive tone in Brazilian Portuguese.\n- Smartphone recording style (handheld, vertical 9:16).\n- No subtitles."}, {"name": "Packshot branco com faixas pretas", "template": "Create a complete 10-second vertical (9:16) TikTok Shop / Shopee sales video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nVisual Style & Layout:\n- No presenter; clean studio e-commerce packshot on a pure white background.\n- Vertical 9:16 layout with solid black top and bottom bars framing a centered 1:1 square product video.\n- Top black bar: Centered white uppercase sans-serif title in 2 or 3 lines: \"{titulo_curto}\".\n- Bottom-left of the white frame: Small animated red hand-drawn curved arrow pointing downward toward the shopping cart.\n- Bottom black bar: Centered white bold text: \"Clique no carrinho e já adquira o seu!\"\n- Upbeat electronic background music and clear Brazilian Portuguese female voiceover.\n\nStructure (10 seconds total):\n- 00:00-00:03 (Hook): Full 3/4 studio shot of the actual product on a pure white background, starting a slow, smooth continuous push-in.\n- 00:03-00:07 (Mid-Range Details): Continuous smooth zoom-in highlighting the design and confirmed main features.\n- 00:07-00:10 (Macro Detail & CTA): Tight close-up on key visual details while the red arrow pulses toward the cart.\n- Voiceover (Brazilian Portuguese, max 20 words including CTA): Create one short, factual product-highlight sentence, ending with \"Clique no carrinho e já adquira o seu!\"\n- Keep all text short, legible and in the vertical safe area."}, {"name": "B-roll de loja sem narração", "template": "Create a complete 10-second vertical (9:16) TikTok Shop / Shopee product showcase video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nVisual Style & Setting:\n- No presenter, no hands, no voiceover; pure handheld smartphone B-roll showcase.\n- Setting: Bright authentic local retail store suited to the category. The product sits atop a clear glass display counter, with relevant product boxes visible beneath the glass and packed shelves softly blurred behind it.\n- Lighting: Bright overhead store lighting reflecting realistically off surfaces; show RGB/LED glow only if the reference product actually has it.\n- Smartphone recording style, handheld micro-movements, vertical 9:16, authentic real-life look.\n- No subtitles, no text overlays, no watermarks. Audio: upbeat electronic/pop background music, no spoken narration.\n\nStructure (10 seconds total, 4 clean cuts):\n- 00:00-00:03 (Hook): Front-left 3/4 establishing shot showing the full product over the glass counter, powered on only when applicable.\n- 00:03-00:05 (Elevated 3/4): High angle looking down across the real top finish and any actual lighting.\n- 00:05-00:07 (Details): Close-up highlighting only actual buttons, ports, ventilation, branding, materials or finish that apply to the product.\n- 00:07-00:10 (Final Close-Up): Crisp handheld push-in lingering on the main visual area or real components.\n- Do not add artificial lighting effects to the product or include unrelated accessories."}, {"name": "Vitrine neon com comparativo e CTA", "template": "Create a complete 10-second vertical (9:16) TikTok Shop / Shopee sales video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\nVerified options or listing terms: {termos_opcoes}\n\nVisual Style & Layout:\n- No presenter, no hands; dark-neon commercial showcase with fixed infographic overlays and no subtitles.\n- Setting: {ambiente}. The actual product sits center-right; power it on only if appropriate.\n- Top header: Bold white \"{titulo_curto}\" and gradient banner \"{gancho}\".\n- Comparison table: Dark translucent card with up to three highlighted cyan/green/orange columns and up to four short attribute labels. Include only real product versions and matching specifications explicitly documented in the listing; never fabricate versions.\n- If fewer versions are documented, use only those versions. If no versions are documented, replace the comparison table with a compact card of confirmed features such as {specs}; omit any unavailable claims.\n- Warranty & Trust Row: {termos_confianca}. Display warranty, delivery or trust badges only if their exact factual claims are stated in the listing; omit the whole row if none are supported. Never invent certification, guarantee, stock or shipping promises.\n- Pinned bottom CTA (00:00-00:10): Glowing pill button with white cart icon and uppercase text \"CLIQUE NO CARRINHO\", cyan emphasis.\n- Keep text legible, uncluttered, in Brazilian Portuguese and in the vertical safe area.\n\nStructure (10 seconds total):\n- 00:00-00:02 (Hook): Static full setup with header, verified infographic and pinned CTA visible immediately.\n- 00:02-00:06 (Push-In): Smooth continuous zoom straight onto the product while overlays remain fixed.\n- 00:06-00:08 (Fade-Out): Smoothly fade out the infographic and any supported trust strip.\n- 00:08-00:10 (Clean Close-Up & CTA): Tight close-up of the actual product with only the bottom CTA pinned.\n- Voiceover (Brazilian Portuguese, max 22 words): Short hook, verified main benefit and actual version choices only if applicable, ending with \"Clique no carrinho!\"."}, {"name": "Bancada de montagem com gancho de preço", "template": "Create a complete 10-second vertical (9:16) TikTok Shop / Shopee sales video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nVisual Style & Setting:\n- No presenter, no hands, no spoken voiceover; authentic single-take smartphone B-roll.\n- For a real PC/electronics product, use a bright blue anti-static silicone repair mat over a dark wooden workbench, relevant hardware boxes behind, and exposed brick wall. Adapt the workbench to the actual category for other products.\n- Bright slightly warm overhead lighting revealing the real materials and finish. Show actual RGB glow, spinning fans, mesh, exposed components or hardware only when supported by the reference photos. Do not open a sealed item or invent internal parts.\n- Vertical 9:16, one continuous smooth handheld/gimbal take, zero hard cuts, natural autofocus and exposure.\n- Audio: upbeat original or royalty-free Brazilian pagode/samba-style soundtrack, no narration.\n- Only one short bold hook text overlay during the first 2.5 seconds; no ongoing subtitles, no CTA stickers or app outro watermark.\n\nStructure (10 seconds total, 1 continuous take):\n- 00:00-00:02.5 (Hook): Tight close-up of the actual interior if visible in the references, or its main visual area. Bold white rounded sans-serif text with thick black outline near the top: \"{gancho_preco}\".\n- 00:02.5-00:04 (Detail Hold): Hook text disappears completely; brief hold and gentle backward drift for inspection of the actual finish or components.\n- 00:04-00:10 (Smooth Arc Pull-Back): One smooth continuous arc pulls back and rotates toward a full front-left 3/4 reveal of the product and relevant workbench setting.\n- End cleanly at 00:10 with no outro logo or additional scene."}, {"name": "UGC em casa — mãos e plano contínuo", "template": "Create a complete 10-second vertical (9:16) TikTok Shop / Shopee sales video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nPresenter / Hands & Visual Style:\n- Authentic over-the-shoulder UGC smartphone recording; no face shown, no retail store.\n- Only creator hands demonstrating the product naturally in its intended use at home.\n- Setting: Simple warm wood-grain home desk against a slightly textured light beige wall for tech products; use the appropriate real home environment for other categories.\n- Soft natural indoor light; real details and existing LEDs/RGB stand out organically.\n- Camera: Single continuous static vertical 9:16 shot from behind the creator's left shoulder, angled slightly downward. For applicable tech products show the product on the left, monitor on the right and both hands in the foreground. For other categories frame the actual product and hands clearly.\n- Zero cuts, no zooms, no floating graphics, no price stickers, no watermarks, no subtitles.\n- Audio: Casual, energetic Brazilian Portuguese male voiceover, no background music.\n\nStructure (10 seconds total, 1 continuous take):\n- 00:00-00:03 (Hook): Static view immediately showing the actual product in appropriate use.\n- 00:03-00:07 (Product in Use): Subtle natural interaction showing the real main benefit; for computers display a task actually supported by the product, without implying unverified game performance.\n- 00:07-00:10 (Hold & CTA Close): Hold cleanly on the active setup through the end while inviting viewers to click the cart.\n- Voiceover (Brazilian Portuguese, approximately 22 words including CTA): Start with \"Gente, olha esse achado!\", describe the supported benefit and confirmed price if available; finish with \"Clica no carrinho e já pede o seu!\".\n- Do not claim scarcity or personal purchase/testing, or imply accessories, games or software are included unless verified."}, {"name": "Creator com macros e demonstração", "template": "Create a complete 10-second vertical (9:16) TikTok Shop / Shopee sales video.\n\nProduct: {produto}\nCategory: {categoria}\nMain benefit: {beneficio}\n\nPresenter, Setting & Visual Style:\n- Creator hands and over-the-shoulder view only (no face shot); hand interacts with the product at the start and later demonstrates appropriate use.\n- For tech products: Cozy dark modern desk with warm wood tabletop, dynamic ambient LED wall backlighting shifting red, purple/green and warm orange, widescreen monitor, small plant and keyboard as separate context props. For other categories adapt the setup to the real intended use.\n- Crisp stabilized vertical 9:16 creator recording, fast macro close-ups, shallow depth of field and snappy cuts synced to the voiceover.\n- Friendly, natural, fast-paced Brazilian Portuguese male voiceover. No subtitles, badges, third-party stickers or watermarks.\n\nStructure (10 seconds total, fast-paced):\n- 00:00-00:02 (Hook): 3/4 view with a hand touching or safely operating the product. Only show closing a glass panel or claim that it arrives assembled and ready if supported by the listing and references.\n- 00:02-00:05 (Hardware/Detail Macro Specs): Three quick 1-second macro cuts highlighting confirmed features {detalhe1}, {detalhe2}, {destaque3}. If a specification is missing, highlight an actual visible detail instead.\n- 00:05-00:08 (Product in Use): Two snappy over-the-shoulder shots showing actual appropriate uses; switch ambient LED color between clips. Specific games, applications, FPS and benchmark claims must be supported by the listing; otherwise use a neutral demonstration without performance claims.\n- 00:08-00:10 (Hero Reveal & CTA): Clean color-shift 3/4 hero reveal of the product, closing on the call to action to click the cart.\n- Voiceover (Brazilian Portuguese, max 22 words): Name verified features and a supported use or benefit, then \"Clica no carrinho!\". Do not invent specs, performance or included accessories."}]</script>
 <script>
@@ -307,6 +369,184 @@ $('copyAll').addEventListener('click',()=>copyText(batchText()));
 $('downloadAll').addEventListener('click',()=>downloadText(batchText(),filename('10-modelos')));
 $('clear').addEventListener('click',()=>{form.reset();results=[];active=-1;output.value='';$('resultPicker').hidden=true;$('batchActions').hidden=true;$('activeName').textContent='Nenhum prompt gerado';$('generateLabel').textContent='Gerar prompt';updateCount();status('');$('product').focus();});
 updateCount();
+// Shopee Video: gerador local de legendas, sem consultas a tendencias externas.
+const CAPTION_MAX=150;
+function titleFold(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function titleClean(v){return String(v||'').replace(/\s+/gu,' ').trim();}
+function cropWhole(v,size){
+  let t=titleClean(v);if(t.length<=size)return t;
+  let chars=Array.from(t),cut='';
+  for(const c of chars){if(cut.length+c.length>size)break;cut+=c;}
+  const k=cut.lastIndexOf(' ');if(k>=Math.floor(size*.5))cut=cut.slice(0,k);
+  return cut.replace(/[\s,.;:!?#|\-]+$/g,'');
+}
+function buildShopeeCaption(raw,variation=0){
+  let original=titleClean(raw).replace(/#[\p{L}\p{N}_]+/gu,' ').replace(/\s+/g,' ').trim();
+  if(!original)return {caption:'',title:'',tags:[]};
+  let n=titleFold(original);
+  if(/\b(notebook|laptop|pc|computador|desktop)\b/.test(n)){
+    original=original.replace(/\bgarner\b/gi,'Gamer').replace(/\bdeli\b/gi,'Dell');
+    if(/\bdell\b/i.test(original))original=original.replace(/\bg[il1]\s*5\b/gi,'G15');
+    n=titleFold(original);
+  }
+  const tags=[],seen=new Set();
+  function add(...values){
+    for(const value of values){
+      const t=titleFold(value).replace(/[^a-z0-9]/g,'');
+      if(t.length<2||t.length>27||seen.has(t))continue;
+      seen.add(t);tags.push('#'+t);
+    }
+  }
+  const has=rx=>rx.test(n);
+  const cpuRyzen=n.match(/\bryzen\s*([3579])(?:\s+(\d{4}[a-z]{0,3}))?\b/);
+  const cpuIntel=n.match(/\b(?:core\s*)?i([3579])(?:[- ]?(\d{4,5}[a-z]{0,3}))?\b/);
+  const gpu=n.match(/\b(rx|rtx|gtx)\s*(\d{3,4})(?:\s*(ti|xt|super))?\b/);
+  const cpuText=cpuRyzen?('Ryzen '+cpuRyzen[1]+(cpuRyzen[2]?' '+cpuRyzen[2].toUpperCase():''))
+      :cpuIntel?('i'+cpuIntel[1]+(cpuIntel[2]?' '+cpuIntel[2].toUpperCase():'')):'';
+  const gamer=has(/\bgamer\b/);
+  const brand=(['Dell','Lenovo','Acer','Asus','Samsung','HP','MSI','Apple','Avell','Gigabyte','Positivo'].find(b=>new RegExp('\\b'+b+'\\b','i').test(original)))||'';
+  const accessory=has(/^(?:kit\s+)?(?:mouse|teclado|headset|fone|cabo|adaptador|suporte|cooler|gabinete|fonte|ssd|memoria|placa de video|processador|monitor)\b/);
+  const notebook=!accessory&&has(/\b(notebook|laptop)\b/);
+  const pc=!accessory&&!notebook&&has(/\b(pc|computador|desktop)\b/);
+  const storage=has(/\bssd\b/)&&!has(/\bsem\s+ssd\b/);
+  const nvme=has(/\bnvme\b/)&&!has(/\bsem\s+nvme\b/);
+  let short='';
+  if(pc||notebook){
+    const complete=pc&&has(/\bcompleto\b/)&&!has(/\b(?:nao|não)\s+completo\b/);
+    const model=notebook&&has(/\bg15\b/)?'G15':'';
+    const screen=pc&&has(/\bcom monitor\b/)&&!has(/\b(?:sem monitor|monitor opcional|nao acompanha monitor)\b/);
+    short=[notebook?'Notebook':gamer?'PC':'Computador',gamer?'Gamer':'',complete?'Completo':'',brand,model,cpuText,screen?'com monitor':''].filter(Boolean).join(' ');
+    add(notebook?'notebook':'pc',gamer?(notebook?'notebookgamer':'pcgamer'):'',brand,model);
+    if(storage)add('ssd');
+    if(gpu)add(gpu[1]+gpu[2]+(gpu[3]||''));
+    if(cpuRyzen)add('ryzen'+cpuRyzen[1],cpuRyzen[2]?'ryzen'+cpuRyzen[2]:'');
+    if(cpuIntel)add('i'+cpuIntel[1],cpuIntel[2]?'i'+cpuIntel[1]+cpuIntel[2]:'','intel');
+    if(screen)add('monitor');
+    const ram=n.match(/\b(\d+)\s*gb\s*(?:ram|ddr[345])\b|\bram\s*(\d+)\s*gb\b/);
+    if(ram)add((ram[1]||ram[2])+'gb');
+    if(nvme)add('nvme');
+    const ddr=n.match(/\bddr[345]\b/);if(ddr)add(ddr[0]);
+  }else{
+    // Mantem o nome real, corta caudas de especificacoes e palavras promocionais.
+    const first=original.split(/[,;|–—]/)[0].replace(/\s+/g,' ').trim();
+    short=cropWhole(first||original,50);
+    // Prioriza frases de busca especificas antes de palavras isoladas.
+    const compounds=[
+      [/\bair\s*fryer\b/,'airfryer'],
+      [/\b(?:fone|headset)\b.*\bbluetooth\b/,'fonebluetooth'],
+      [/\bsem fio\b/,'semfio'],
+      [/\bmouse\s+gamer\b/,'mousegamer'],
+      [/\bteclado\s+gamer\b/,'tecladogamer'],
+      [/\bheadset\s+gamer\b/,'headsetgamer'],
+      [/\bmonitor\s+gamer\b/,'monitorgamer'],
+      [/\borganizador\s+de\s+cozinha\b/,'organizadordecozinha'],
+      [/\bsmart\s*tv\b/,'smarttv'],
+      [/\bsmart\s*watch\b/,'smartwatch'],
+      [/\btenis\s+feminino\b/,'tenisfeminino'],
+      [/\btenis\s+masculino\b/,'tenismasculino']
+    ];
+    for(const [rx,tag] of compounds)if(has(rx))add(tag);
+    // Nomes/termos relevantes do titulo sao mais uteis que hashtags genericas.
+    const stop=new Set('para com sem fio uma uns das dos por que produto original novo nova oferta promocao envio garantia muito mais este esta esse essa voce sobre como pode ideal melhor qualidade descricao informacoes tamanho cor cores modelo material unidades unidade entrega frete gratis ate tipo kit todos todas seu sua seus suas completo completa alta baixo pronta pronto resistente premium'.split(' '));
+    const words=(has(/\bair\s*fryer\b/)?n.replace(/\bair\s*fryer\b/g,'airfryer'):n).match(/[a-z][a-z0-9]{2,}/g)||[];
+    for(const word of [...new Set(words)].filter(w=>!stop.has(w)).slice(0,6))add(word);
+    const rxRules=[
+      [/\b(fone|headset|earbuds|bluetooth|fone de ouvido)\b/,['fone','audio','eletronicos']],
+      [/\b(mouse|teclado|monitor|gabinete|ssd|placa de video)\b/,['setup','tecnologia','informatica']],
+      [/\b(celular|smartphone|iphone|galaxy|xiaomi|motorola)\b/,['celular','smartphone','tecnologia']],
+      [/\b(cafeteira|panela|air fryer|liquidificador|cozinha|talher|organizador de cozinha)\b/,['cozinha','casa','utilidades']],
+      [/\b(organizador|prateleira|decoracao|abajur|luminaria|tapete|almofada|cortina|casa)\b/,['casa','decoracao','organizacao']],
+      [/\b(camisa|camiseta|vestido|calca|tenis|sapato|bolsa|moda|sandalia)\b/,['moda','estilo','look']],
+      [/\b(perfume|maquiagem|skincare|cosmetico|beleza|creme|batom)\b/,['beleza','cuidados','autocuidado']],
+      [/\b(furadeira|parafusadeira|ferramenta|alicate|oficina)\b/,['ferramentas','diy']],
+      [/\b(cachorro|gato|pet|coleira|comedouro)\b/,['pet','pets']],
+      [/\b(brinquedo|boneca|lego|infantil)\b/,['brinquedos','criancas']],
+      [/\b(academia|fitness|halter|treino|esporte)\b/,['fitness','treino']]
+    ];
+    for(const [rx,arr] of rxRules)if(has(rx))add(...arr);
+    if(storage)add('ssd');if(nvme)add('nvme');
+    if(gpu)add(gpu[1]+gpu[2]+(gpu[3]||''));
+    if(has(/\bbluetooth\b/))add('bluetooth');
+    if(has(/\bsem fio\b/))add('semfio');
+  }
+  short=cropWhole(short,50).replace(/[\s,.;:!?#|\-]+$/g,'')||cropWhole(original,42);
+  const style=((variation%3)+3)%3;
+  if(style===1)short=cropWhole('Achadinho: '+short,57);
+  if(style===2)short=cropWhole(short,47)+'!';
+  // Descoberta: mistura termos de busca do produto e hashtags amplas.
+  // Sem alegar popularidade atual, desconto ou garantia de ranqueamento.
+  const specific=tags.slice();
+  const broad=['#ShopeeVideo','#achadinhos','#ofertas','#shopee','#viral','#fyp'];
+  const extra=(pc||notebook)?['#setup','#tecnologia','#informatica','#shopeebrasil','#achadinhosshopee','#dicas','#compras']
+                             :['#achadinhosshopee','#shopeebrasil','#compras','#dicas'];
+  const ordered=[...specific.slice(0,5),...broad.slice(0,3),...specific.slice(5),...broad.slice(3),...extra];
+  const finalTags=[], used=new Set();
+  let caption=short;
+  for(const t of ordered){
+    const key=t.toLowerCase();
+    if(used.has(key))continue;
+    if((caption+' '+t).length<=CAPTION_MAX){caption+=' '+t;finalTags.push(t);used.add(key);}
+  }
+  return {caption,title:short,tags:finalTags};
+}
+const tabButtons=[$('tabPrompts'),$('tabTitles')],panels=[$('promptsView'),$('titlesView')];
+function setTab(index,focus=false){
+  tabButtons.forEach((b,i)=>{b.setAttribute('aria-selected',String(i===index));b.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;});
+  if(focus)tabButtons[index].focus();
+}
+tabButtons.forEach((b,i)=>{
+  b.addEventListener('click',()=>setTab(i));
+  b.addEventListener('keydown',event=>{
+    if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
+      event.preventDefault();setTab(event.key==='Home'?0:event.key==='End'?1:1-i,true);
+    }
+  });
+});
+const titleInput=$('longTitle'), captionOutput=$('captionOutput');
+let titleVariation=0,previousInput='';
+function titleStatus(message,error=false){$('titleStatus').textContent=message;$('titleStatus').classList.toggle('error',error);}
+function updateCaption(){
+  // maxlength protege a digitacao; este corte tambem protege colagem/programacao.
+  if(captionOutput.value.length>CAPTION_MAX){
+    let safe='';for(const c of Array.from(captionOutput.value)){if(safe.length+c.length>CAPTION_MAX)break;safe+=c;}captionOutput.value=safe;
+  }
+  const used=captionOutput.value.length, tags=(captionOutput.value.match(/#[\p{L}\p{N}_]+/gu)||[]).length;
+  $('captionCount').textContent=used+'/'+CAPTION_MAX+' caracteres';
+  $('hashtagCount').textContent=tags+' hashtag'+(tags===1?'':'s');
+  $('captionMeterFill').style.width=(used/CAPTION_MAX*100)+'%';
+  $('captionMeter').setAttribute('aria-valuenow',String(used));
+  $('copyTitle').disabled=$('saveTitle').disabled=!captionOutput.value.trim();
+}
+function generateCaption(alternate=false){
+  if(!$('titleForm').reportValidity())return;
+  const value=titleClean(titleInput.value);
+  if(!value){titleStatus('Informe o título do produto.',true);return;}
+  if(value!==previousInput)titleVariation=0;else if(alternate)titleVariation=(titleVariation+1)%3;else titleVariation=0;
+  const result=buildShopeeCaption(value,titleVariation);
+  if(!result.caption){titleStatus('Informe um nome de produto válido.',true);return;}
+  previousInput=value;captionOutput.value=result.caption;updateCaption();$('alternateTitle').disabled=false;
+  titleStatus(alternate?'Nova versão gerada.':'Legenda gerada dentro do limite de 150 caracteres.');
+}
+$('titleForm').addEventListener('submit',e=>{e.preventDefault();generateCaption(false);});
+$('alternateTitle').addEventListener('click',()=>generateCaption(true));
+titleInput.addEventListener('input',()=>{$('alternateTitle').disabled=true;});
+captionOutput.addEventListener('input',updateCaption);
+$('clearTitle').addEventListener('click',()=>{$('titleForm').reset();captionOutput.value='';titleVariation=0;previousInput='';$('alternateTitle').disabled=true;updateCaption();titleStatus('');titleInput.focus();});
+$('copyTitle').addEventListener('click',async()=>{
+  const value=captionOutput.value;if(!value.trim())return;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);titleStatus('Legenda copiada.');return;}}catch(_){}
+  captionOutput.focus();captionOutput.select();
+  try{if(!document.execCommand('copy'))throw new Error('copy');titleStatus('Legenda copiada.');}
+  catch(_){titleStatus('Selecione e copie com Ctrl+C.',true);}
+});
+$('saveTitle').addEventListener('click',()=>{
+  if(!captionOutput.value.trim())return;
+  const blob=new Blob(['\ufeff',captionOutput.value],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='legenda-shopee.txt';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);titleStatus('Legenda salva em TXT.');
+});
+updateCaption();
 </script>
 </body>
 </html>
