@@ -87,6 +87,24 @@ footer{padding:19px 0 0;color:#677588;font-size:12px;text-align:right}
 .caption-help{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
 #longTitle{min-height:140px}
 @media(max-width:720px){.tabs{max-width:100%;width:100%;margin-bottom:20px}.tab-control{flex:1;padding:8px 10px;font-size:13px}}
+.cover-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.cover-label-row label{margin:0}.cover-label-row .text-button{padding:4px 6px;min-height:30px}
+#coverProduct{min-height:114px}
+#coverImage{font-size:12px;line-height:1.4;padding:9px}
+#coverImage::file-selector-button{font:inherit;font-weight:700;color:#24364b;background:#eef2f6;border:0;border-radius:6px;padding:7px 8px;margin-right:9px;cursor:pointer}
+.cover-layout{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1fr);gap:16px;align-items:start}
+.cover-preview-column{min-width:0}
+.cover-preview{position:relative;aspect-ratio:9/16;width:100%;max-width:270px;overflow:hidden;background:linear-gradient(155deg,#35465a,#101822 72%);border-radius:12px;border:1px solid #202d3c;margin-inline:auto;isolation:isolate}
+.cover-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.cover-shade{position:absolute;inset:0;background:linear-gradient(transparent 0%,#10151e30 20%,#10151e55 78%,#10151e65 100%);z-index:1}
+.cover-artwork{position:absolute;inset:9% 6%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;--cover-color:#c91f25;--cover-font:18px;overflow:hidden}
+.cover-line{background:var(--cover-color);color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:var(--cover-font);font-weight:900;line-height:1.12;letter-spacing:-.25px;text-align:center;max-width:100%;padding:5px 7px;border-radius:4px;box-shadow:0 3px 8px #0004;overflow-wrap:anywhere;white-space:pre-wrap}
+.cover-preview-note{text-align:center}
+.cover-edit{min-width:0;display:flex;flex-direction:column;gap:8px}
+.cover-edit label{margin:0}
+#coverOutput{min-height:156px;line-height:1.55;font-weight:700;background:#f9fafb;font-size:15px}
+@media(max-width:960px){.cover-layout{grid-template-columns:1fr}.cover-preview{max-width:225px}}
+@media(max-width:720px){.tabs{flex-wrap:wrap}.tab-control{flex:1 1 115px;white-space:nowrap}.cover-layout{grid-template-columns:minmax(125px,.8fr) minmax(0,1fr);gap:12px}.cover-preview{max-width:225px}}
+@media(max-width:435px){.cover-layout{grid-template-columns:1fr}.cover-preview{max-width:220px}}
 </style>
 </head>
 <body>
@@ -100,6 +118,7 @@ footer{padding:19px 0 0;color:#677588;font-size:12px;text-align:right}
   <nav class="tabs" role="tablist" aria-label="Ferramentas">
     <button class="tab-control" id="tabPrompts" type="button" role="tab" aria-selected="true" aria-controls="promptsView">Prompts de vídeo</button>
     <button class="tab-control" id="tabTitles" type="button" role="tab" aria-selected="false" aria-controls="titlesView" tabindex="-1">Títulos e hashtags</button>
+    <button class="tab-control" id="tabCover" type="button" role="tab" aria-selected="false" aria-controls="coverView" tabindex="-1">Capa do vídeo</button>
   </nav>
   <section id="promptsView" role="tabpanel" aria-labelledby="tabPrompts">
   <div class="intro">
@@ -212,6 +231,75 @@ footer{padding:19px 0 0;color:#677588;font-size:12px;text-align:right}
           </div>
           <p class="status" id="titleStatus" role="status" aria-live="polite"></p>
           <p class="caption-help">O gerador prioriza termos do produto e hashtags de descoberta. Não consulta tendências em tempo real nem garante viralização ou posição no ranking.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+  <section id="coverView" role="tabpanel" aria-labelledby="tabCover" hidden>
+    <div class="intro">
+      <div><h1>Textos para capa de vídeo</h1><p class="subtitle">Crie ganchos de leitura rápida para despertar curiosidade e destacar o produto.</p></div>
+      <div class="meta"><span>Shopee Vídeos</span><span>5 opções</span><span>Prévia 9:16</span></div>
+    </div>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="coverFormHeading">
+        <div class="panel-title"><h2 id="coverFormHeading">Configurar capa</h2><p>Informe o produto, e use preço e benefício apenas quando confirmados.</p></div>
+        <form id="coverForm">
+          <div>
+            <div class="cover-label-row"><label for="coverProduct">Nome completo do produto *</label><button type="button" class="text-button" id="reuseTitle">Usar título anterior</button></div>
+            <textarea id="coverProduct" rows="4" maxlength="1500" required placeholder="Ex.: PC Gamer Completo Ryzen 5 5500, RX 7600, 16GB DDR4, SSD 500GB NVMe"></textarea>
+          </div>
+          <div>
+            <label for="coverPrice">Preço real <span class="optional">(opcional)</span></label>
+            <input id="coverPrice" placeholder="R$ 799,90" maxlength="40" inputmode="decimal">
+          </div>
+          <div>
+            <label for="coverBenefit">Benefício ou destaque <span class="optional">(opcional)</span></label>
+            <input id="coverBenefit" placeholder="Ex.: Gabinete aquário preto" maxlength="120">
+          </div>
+          <div>
+            <label for="coverImage">Foto de fundo para a prévia <span class="optional">(opcional)</span></label>
+            <input id="coverImage" type="file" accept="image/png,image/jpeg,image/webp">
+            <div class="input-note">A foto fica somente no seu navegador.</div>
+          </div>
+          <div class="controls">
+            <button class="primary" type="submit" id="makeCover">Gerar 5 textos de capa</button>
+            <button class="secondary" type="button" id="clearCover">Limpar</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="coverResultHeading">
+        <div class="panel-title output-top">
+          <div><h2 id="coverResultHeading">Texto da capa</h2><p>Selecione, personalize e copie.</p></div>
+          <div class="output-actions">
+            <button type="button" class="secondary" id="copyCover" disabled><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button>
+            <button type="button" class="secondary" id="saveCover" disabled>TXT</button>
+          </div>
+        </div>
+        <div class="output-body cover-body">
+          <div><label for="coverSelect">Estilo do texto</label><select id="coverSelect" disabled><option>Gere os textos para escolher</option></select></div>
+          <div class="cover-layout">
+            <div class="cover-preview-column">
+              <div class="cover-preview" id="coverPreview" aria-label="Prévia vertical do texto na capa">
+                <img id="coverBg" alt="" hidden>
+                <div class="cover-shade"></div>
+                <div id="coverArtwork" class="cover-artwork"><span class="cover-line">SEU TEXTO</span><span class="cover-line">NA CAPA</span></div>
+              </div>
+              <div class="input-note cover-preview-note">Prévia de composição 9:16</div>
+            </div>
+            <div class="cover-edit">
+              <label for="coverOutput">Texto editável</label>
+              <textarea id="coverOutput" rows="6" maxlength="250" placeholder="Seu texto aparecerá aqui." spellcheck="false"></textarea>
+              <div class="output-label"><span id="coverLineCount">0 linhas</span><span id="coverCharCount">0 caracteres</span></div>
+              <label for="coverColor">Cor das faixas</label>
+              <select id="coverColor">
+                <option value="#c91f25">Vermelha</option>
+                <option value="#b84d08">Laranja</option>
+                <option value="#222936">Preta</option>
+              </select>
+              <p class="caption-help">Mantenha o texto legível e use apenas benefícios reais. Uma boa capa pode aumentar o interesse, mas não garante cliques ou ranqueamento.</p>
+            </div>
+          </div>
+          <p class="status" id="coverStatus" role="status" aria-live="polite"></p>
         </div>
       </section>
     </div>
@@ -489,16 +577,17 @@ function buildShopeeCaption(raw,variation=0){
   }
   return {caption,title:short,tags:finalTags};
 }
-const tabButtons=[$('tabPrompts'),$('tabTitles')],panels=[$('promptsView'),$('titlesView')];
+const tabButtons=[$('tabPrompts'),$('tabTitles'),$('tabCover')],panels=[$('promptsView'),$('titlesView'),$('coverView')];
 function setTab(index,focus=false){
   tabButtons.forEach((b,i)=>{b.setAttribute('aria-selected',String(i===index));b.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;});
   if(focus)tabButtons[index].focus();
+  if(index===2)renderCover();
 }
 tabButtons.forEach((b,i)=>{
   b.addEventListener('click',()=>setTab(i));
   b.addEventListener('keydown',event=>{
     if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
-      event.preventDefault();setTab(event.key==='Home'?0:event.key==='End'?1:1-i,true);
+      event.preventDefault();setTab(event.key==='Home'?0:event.key==='End'?tabButtons.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabButtons.length)%tabButtons.length,true);
     }
   });
 });
@@ -547,6 +636,157 @@ $('saveTitle').addEventListener('click',()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1000);titleStatus('Legenda salva em TXT.');
 });
 updateCaption();
+// Textos de capa: ganchos e dados confirmados, sem falsas ofertas/urgencia.
+function compactCover(v,max=27){
+  return cropWhole(titleClean(v).toLocaleUpperCase('pt-BR'),max).replace(/[\s,;:|\-]+$/g,'');
+}
+function makeCoverTexts(raw,priceValue='',benefitValue=''){
+  let title=titleClean(raw).replace(/#[\p{L}\p{N}_]+/gu,' ').trim();
+  if(!title)return [];
+  let n=titleFold(title);
+  if(/\b(?:pc|notebook|laptop|computador|desktop)\b/.test(n)){
+    title=title.replace(/\bgarner\b/gi,'Gamer').replace(/\bdeli\b/gi,'Dell');
+    if(/\bdell\b/i.test(title))title=title.replace(/\bg[il1]\s*5\b/gi,'G15');
+    n=titleFold(title);
+  }
+  const has=rx=>rx.test(n);
+  const tech=has(/\b(pc|computador|desktop|notebook|laptop|gamer)\b/);
+  const accessory=has(/^(?:kit\s+)?(?:mouse|teclado|headset|fone|cabo|adaptador|suporte|cooler|gabinete|fonte|ssd|memoria|placa de video|processador|monitor)\b/);
+  const notebook=!accessory&&has(/\b(notebook|laptop)\b/);
+  const pc=!accessory&&!notebook&&has(/\b(pc|computador|desktop)\b/);
+  const gamer=has(/\bgamer\b/);
+  const complete=pc&&has(/\bcompleto\b/)&&!has(/\b(?:nao|sem)\s+completo\b/);
+  const brand=(['Dell','Lenovo','Acer','Asus','Samsung','HP','MSI','Apple','Avell','Gigabyte','Positivo'].find(b=>new RegExp('\\b'+b+'\\b','i').test(title)))||'';
+  let product='';
+  if(pc){product=[gamer?'PC GAMER':'COMPUTADOR',complete?'COMPLETO':'',brand].filter(Boolean).join(' ');}
+  else if(notebook){product=['NOTEBOOK',gamer?'GAMER':'',brand,has(/\bg15\b/)&&brand==='Dell'?'G15':''].filter(Boolean).join(' ');}
+  else product=buildShopeeCaption(title).title;
+  product=compactCover(product,29);
+  const parts=title.split(/[,;|\n]/).filter(p=>! /\b(?:sem|nao inclui|não inclui|opcional|vendid[oa] separadamente)\b/i.test(p));
+  const factsSource=parts.join(', ');
+  const facts=[];
+  const add=v=>{const val=compactCover(v,26);if(val&&!facts.some(f=>titleFold(f)===titleFold(val)))facts.push(val);};
+  const match=rx=>factsSource.match(rx)?.[0]||'';
+  const cpu=match(/\b(?:Intel\s+)?(?:Core\s+)?i[3579](?:[- ]?\d{4,5}[A-Z]{0,3})?\b|\b(?:AMD\s+)?Ryzen\s*[3579](?:\s+\d{4}[A-Z]{0,3})?\b/i);
+  const gpu=match(/\b(?:NVIDIA\s+|AMD\s+)?(?:RTX|GTX|RX)\s*\d{3,4}(?:\s+(?:TI|XT|SUPER))?\b/i);
+  const memory=match(/\b\d+\s*GB\s*(?:DDR[345]|RAM)\b|\bRAM\s*\d+\s*GB\b/i);
+  const storage=match(/\b(?:SSD|HD)\s*(?:de\s+)?\d+(?:[.,]\d+)?\s*(?:GB|TB)(?:\s*NVMe)?\b|\b\d+(?:[.,]\d+)?\s*(?:GB|TB)\s*(?:SSD|HD)\b/i);
+  const combine=(a,b)=>a&&b?[a+' + '+b]:[a||b].filter(Boolean);
+  if(pc||notebook){
+    if(cpu&&gpu&&compactCover(cpu,50).length+compactCover(gpu,50).length+3<=27)add(combine(cpu,gpu)[0]);
+    else{if(cpu)add(cpu);if(gpu)add(gpu);}
+    if(memory&&storage){
+      const st=storage.replace(/\s+NVMe\b/i,'');
+      if((memory+' + '+st).length<=27)add(memory+' + '+st);
+      else{add(memory);add(storage);}
+    }else{if(memory)add(memory);if(storage)add(storage);}
+    if(facts.length<2&&has(/\bcom monitor\b/)&&!has(/\b(?:sem monitor|monitor opcional|nao acompanha monitor)\b/))add('COM MONITOR');
+  }else{
+    const measure=match(/\b\d+(?:[.,]\d+)?\s*(?:mAh|Wh|Watts?|W|Hz|ml|litros?|GB|TB|kg|cm|mm|polegadas?)\b|\b\d+(?:[.,]\d+)?\s*L\b/i);
+    if(measure&&!titleFold(product).includes(titleFold(measure)))add(measure);
+    if(has(/\bsem fio\b/))add('SEM FIO');
+    if(has(/\bbluetooth\b/)&&!titleFold(product).includes('bluetooth'))add('BLUETOOTH');
+    if(gpu)add(gpu);
+  }
+  const benefit=compactCover(benefitValue,29);
+  const explicit=parsePrice(priceValue);
+  const priceMatches=[...new Set([...title.matchAll(/R\$\s*\d+(?:\.\d{3})*(?:,\d{1,2})?/gi)].map(m=>parsePrice(m[0])).filter(Boolean))];
+  const ambiguous=/\b(?:parcelas?|parcelado|cupom|cashback|frete|entrada|a partir de|desconto|[0-9]+x)\b/.test(n);
+  let price=explicit;
+  if(explicit&&priceMatches.some(p=>p!==explicit))price='';
+  else if(!explicit&&!ambiguous&&priceMatches.length===1)price=priceMatches[0];
+  let categoryHook='VOCÊ JÁ VIU ESSE ACHADO?';
+  if((pc||notebook)&&gamer)categoryHook='QUER UM SETUP GAMER?';
+  else if(tech)categoryHook='OLHA ESSE ACHADO TECH!';
+  else if(has(/\b(cozinha|air fryer|cafeteira|panela|organizador|casa)\b/))categoryHook='ACHADO PRA SUA CASA!';
+  else if(has(/\b(beleza|maquiagem|perfume|skincare)\b/))categoryHook='ACHADO DE BELEZA!';
+  else if(has(/\b(tenis|vestido|camiseta|moda|bolsa)\b/))categoryHook='OLHA ESSE ACHADO DE ESTILO!';
+  const line=v=>compactCover(v,29);
+  function build(parts){
+    const output=[],keys=new Set();
+    for(const value of parts){
+      if(!value)continue;const x=line(value),k=titleFold(x);
+      if(x&&!keys.has(k)){keys.add(k);output.push(x);}
+      if(output.length===5)break;
+    }
+    return output.join('\n');
+  }
+  const specA=facts[0]||'',specB=facts[1]||'',specC=facts[2]||'';
+  const ideas=[
+    ['Curiosidade e produto',[categoryHook,product,specA,specB,'CONFIRA NO CARRINHO!']],
+    ['Achadinho',[price?'OLHA ESSE PREÇO!':(pc&&gamer?'OLHA ESSE PC GAMER!':'OLHA O QUE EU ACHEI!'),product,price?'POR '+price:specA,price?(benefit||specA):(benefit||specB),'CLIQUE NO CARRINHO!']],
+    ['Especificações em destaque',[pc||notebook?'OLHA ESSA CONFIGURAÇÃO!':'VEJA ESSES DETALHES!',product,specA,specB,specC||'VEJA MAIS NO VÍDEO!']],
+    ['Benefício direto',[benefit||((pc||notebook)&&gamer?'MONTANDO SEU SETUP?':'PROCURANDO UM DESSES?'),product,benefit?specA:(price?'POR '+price:specA),benefit?(price?'POR '+price:specB):specB,'VEJA O PRODUTO!']],
+    ['Chamada para compra',[price?'VEJA ESSE PREÇO!':((pc||notebook)&&gamer?'SEU PRÓXIMO PC GAMER?':'QUER UM DESSES?'),product,price?'POR '+price:specA,benefit||specB,'CONFIRA NO CARRINHO!']]
+  ];
+  return ideas.map(([name,parts])=>({name,text:build(parts)}));
+}
+const coverProduct=$('coverProduct'),coverOutput=$('coverOutput'),coverSelect=$('coverSelect'),coverArtwork=$('coverArtwork');
+let coverResults=[],coverActive=-1,coverImageUrl='';
+function coverStatus(message,error=false){$('coverStatus').textContent=message;$('coverStatus').classList.toggle('error',error);}
+function renderCover(){
+  const lines=coverOutput.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+  $('coverLineCount').textContent=lines.length+' linha'+(lines.length===1?'':'s');
+  $('coverCharCount').textContent=coverOutput.value.length+' caracteres';
+  $('copyCover').disabled=$('saveCover').disabled=!coverOutput.value.trim();
+  coverArtwork.replaceChildren();
+  const shown=lines.length?lines:['SEU TEXTO','NA CAPA'];
+  const longest=Math.max(...shown.map(v=>v.length),10);
+  const width=$('coverPreview').clientWidth||230;
+  const font=Math.min(25,Math.max(8,Math.floor((width*.85-14)/(longest*.68))),Math.max(8,Math.floor(width*1.39/(shown.length*1.6))));
+  coverArtwork.style.setProperty('--cover-font',font+'px');
+  coverArtwork.style.setProperty('--cover-color',$('coverColor').value||'#c91f25');
+  shown.forEach(line=>{const el=document.createElement('span');el.className='cover-line';el.textContent=line;coverArtwork.append(el);});
+}
+function storeCover(){if(coverActive>=0&&coverResults[coverActive])coverResults[coverActive].text=coverOutput.value;}
+function showCover(i){
+  storeCover(); coverActive=i;coverOutput.value=coverResults[i]?.text||'';coverSelect.value=String(i);renderCover();
+}
+$('coverForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!$('coverForm').reportValidity())return;
+  if(!titleClean(coverProduct.value)){coverStatus('Informe o nome do produto.',true);coverProduct.focus();return;}
+  if(titleClean($('coverPrice').value)&&!parsePrice($('coverPrice').value)){coverStatus('Informe um preço real válido ou deixe em branco.',true);$('coverPrice').focus();return;}
+  coverResults=makeCoverTexts(coverProduct.value,$('coverPrice').value,$('coverBenefit').value);
+  coverActive=-1;coverSelect.replaceChildren();
+  coverResults.forEach((r,i)=>option(String(i),`${i+1}. ${r.name}`,coverSelect));
+  coverSelect.disabled=!coverResults.length;showCover(0);coverStatus('5 opções geradas. Escolha o gancho que combina com seu vídeo.');
+});
+coverSelect.addEventListener('change',()=>{showCover(Number(coverSelect.value));coverStatus('');});
+coverOutput.addEventListener('input',()=>{storeCover();renderCover();});
+$('coverColor').addEventListener('change',renderCover);
+$('reuseTitle').addEventListener('click',()=>{
+  const source=titleClean($('longTitle').value)||titleClean($('product').value);
+  if(!source){coverStatus('Preencha primeiro um produto em outra aba.',true);return;}
+  coverProduct.value=source;coverStatus('Título anterior carregado.');
+});
+$('coverImage').addEventListener('change',()=>{
+  if(coverImageUrl){URL.revokeObjectURL(coverImageUrl);coverImageUrl='';}
+  const file=$('coverImage').files?.[0];
+  $('coverBg').hidden=true;$('coverBg').removeAttribute('src');
+  if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){coverStatus('Escolha uma imagem PNG, JPEG ou WebP.',true);$('coverImage').value='';return;}
+  coverImageUrl=URL.createObjectURL(file);$('coverBg').src=coverImageUrl;$('coverBg').hidden=false;
+  coverStatus('Foto adicionada à prévia.');
+});
+$('coverBg').addEventListener('error',()=>{$('coverBg').hidden=true;coverStatus('Não consegui abrir essa imagem. Escolha outra foto.',true);});
+$('clearCover').addEventListener('click',()=>{
+  $('coverForm').reset();coverResults=[];coverActive=-1;coverOutput.value='';coverSelect.replaceChildren();option('','Gere os textos para escolher',coverSelect);coverSelect.disabled=true;
+  if(coverImageUrl){URL.revokeObjectURL(coverImageUrl);coverImageUrl='';}
+  $('coverBg').hidden=true;$('coverBg').removeAttribute('src');$('coverColor').value='#c91f25';renderCover();coverStatus('');coverProduct.focus();
+});
+$('copyCover').addEventListener('click',async()=>{
+  const value=coverOutput.value;if(!value.trim())return;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);coverStatus('Texto de capa copiado.');return;}}catch(_){}
+  coverOutput.focus();coverOutput.select();try{if(!document.execCommand('copy'))throw new Error('copy');coverStatus('Texto de capa copiado.');}catch(_){coverStatus('Use Ctrl+C para copiar o texto selecionado.',true);}
+});
+$('saveCover').addEventListener('click',()=>{
+  if(!coverOutput.value.trim())return;
+  const blob=new Blob(['\ufeff',coverOutput.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='texto-capa-shopee.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);coverStatus('Texto salvo em TXT.');
+});
+window.addEventListener('resize',()=>{if(!$('coverView').hidden)renderCover();});
+renderCover();
 </script>
 </body>
 </html>
